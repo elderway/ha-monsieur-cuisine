@@ -238,6 +238,7 @@ class McLiveMode(McLiveEntity, SensorEntity):
         "aus": "off", "manuell": "manual", "dämpfen": "steam", "braten": "saute",
         "kneten": "knead", "warmhalten": "keep_warm", "kochen": "boil",
         "sous-vide": "sous_vide", "auftauen": "defrost", "waage": "scale", "turbo": "turbo",
+        "reinigen": "clean",
     }
     _attr_icon = "mdi:format-list-bulleted-type"
 

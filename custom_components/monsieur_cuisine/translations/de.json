@@ -65,7 +65,21 @@
     },
     "sensor": {
       "cook_state": {
-        "name": "Kochzustand"
+        "name": "Kochzustand",
+        "state": {
+          "prepare": "Bereit",
+          "start": "Start",
+          "running": "Läuft",
+          "pause": "Pause",
+          "resume": "Fortgesetzt",
+          "stop": "Gestoppt",
+          "done": "Fertig",
+          "step_done": "Schritt fertig",
+          "step_stop": "Schritt abgebrochen",
+          "recipe_done": "Rezept fertig",
+          "turbo": "Turbo",
+          "scale": "Wiegen"
+        }
       },
       "device_mode": {
         "name": "Betriebsart",
@@ -80,7 +94,18 @@
           "sous_vide": "Sous-vide",
           "defrost": "Auftauen",
           "scale": "Waage",
-          "turbo": "Turbo"
+          "aus": "Aus",
+          "manuell": "Manuell",
+          "braten": "Braten",
+          "kneten": "Kneten",
+          "warmhalten": "Warmhalten",
+          "kochen": "Kochen",
+          "sous-vide": "Sous-vide",
+          "auftauen": "Auftauen",
+          "waage": "Waage",
+          "turbo": "Turbo",
+          "reinigen": "Reinigen",
+          "clean": "Reinigen"
         }
       },
       "target_temperature": {
