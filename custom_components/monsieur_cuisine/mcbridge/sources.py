@@ -54,8 +54,24 @@ def _instructions(v: Any) -> Iterable[tuple[str, str]]:
                 yield ("" if name == " ".join(str(t).split()) else name), str(t)
 
 
+_MARKDOWN = re.compile(r"\*\*|__|`")
+
+
+def _plain(value: Any) -> Any:
+    """Remove Markdown emphasis; the Smart would show the asterisks as text."""
+    if isinstance(value, str):
+        return _MARKDOWN.sub("", value)
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    if isinstance(value, dict):
+        return {key: item if str(key).startswith("@") else _plain(item) for key, item in value.items()}
+    return value
+
+
 def from_schema_org(data: dict[str, Any], *, language: str = "de-DE") -> Recipe:
     """Baut ein Recipe aus einem schema.org/Recipe-Objekt (JSON-LD)."""
+    data = {**data, **{key: _plain(data[key]) for key in
+                       ("name", "description", "recipeIngredient", "recipeInstructions") if key in data}}
     english = language.startswith("en")
     servings, unit = _servings(data.get("recipeYield"), language)
     total, cooking = _iso_minutes(data.get("totalTime")), _iso_minutes(data.get("cookTime"))

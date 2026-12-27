@@ -202,7 +202,8 @@ def machine_title(text: str, language: str = "de-DE") -> str:
     if language.startswith("en"):
         text = re.sub(r"\b(?:for|at|on|in)\s*[.!]?$", "", text, flags=re.I).strip(" ,.!;")
         return make_title(text) if text else "Mix"
-    core = re.split(r"\s[–-]\s|;", _clean(text).rstrip(".!"), maxsplit=1)[0]
+    # Condition ("…, bis es krümelig ist") and bracketed notes describe no action.
+    core = re.split(r"\s[–-]\s|;|,\s*bis\b|\s\(", _clean(text).rstrip(".!:"), maxsplit=1)[0].rstrip(" :")
     tail = re.split(r"\bund\b|,", core)[-1].strip()
     if 3 <= len(tail) <= 40:
         return _cap(tail)
@@ -299,6 +300,13 @@ def translate_step(text: str, warnings: list[str], *, language: str = "de-DE") -
         for m, _ in settings:
             rest = rest.replace(m.group(), "")
         desc = _clean(rest)
+        # "20 Sek. / Stufe 2 mit Linkslauf mischen": the direction stands outside the chain.
+        if re.search(r"\bLinkslauf\b", rest, re.I) and not re.search(
+                r"\b(?:ohne|kein\w*|nicht)\s+(?:(?:im|mit|auf)\s+)?Linkslauf\b", rest, re.I):
+            if len(settings) == 1:
+                settings[0][1].clockwise = False
+            else:
+                warnings.append(f"Linkslauf nicht eindeutig zugeordnet, bitte prüfen: {sentence}")
         for _, st in settings:
             title = machine_title(desc, language)
             # Retain the source wording for English instructions, including connectors.

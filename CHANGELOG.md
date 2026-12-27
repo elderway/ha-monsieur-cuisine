@@ -5,6 +5,18 @@ All notable changes to this integration. Format based on
 affiliated with Lidl, SilverCrest or Tecpal.
 
 ## [Unreleased]
+
+## [0.5.0] – 2026-12-27
+Fork release: v0.4.13 plus the upstream pull requests #8, #9 and #10 (Cryptoom), #13 and #17 (Guciolek).
+#6 and #16 are covered by #8 and #10. #7 (MC Compact), #14 (language search) and #15 (overlaps with #9) are not included.
+
+### Fixed in this fork
+- Markdown emphasis in recipe JSON no longer reaches the Smart as asterisks.
+- "20 Sek. / Stufe 2 mit Linkslauf mischen": a direction outside the setting chain is kept. With several settings in one sentence it is reported instead.
+- Titles of machine steps without trailing colon, bracketed note or "bis …" condition.
+- Germany is the default region during setup.
+
+### From the pull requests
 ### Added
 - **Cyprus (English) accounts.** Setup and **Reconfigure** offer Cyprus / English and Germany / German. Cyprus signs in with `country_code=CY` and `language=en-CY` and reads data with `en-US`; Germany keeps `de-DE`.
 - The account locale is used for shopping lists, weekly plans, recipe details and imported drafts.

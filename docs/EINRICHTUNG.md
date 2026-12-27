@@ -16,7 +16,7 @@
 
 ## 1. Installation über HACS (benutzerdefiniertes Repository)
 1. HACS → oben rechts **⋮** → **Benutzerdefinierte Repositorys**.
-2. Repository: `https://github.com/MrVain74/ha-monsieur-cuisine`, Kategorie **Integration**, hinzufügen.
+2. Repository: `https://github.com/elderway/ha-monsieur-cuisine`, Kategorie **Integration**, hinzufügen.
 3. In HACS **„Monsieur Cuisine"** suchen und **herunterladen**.
 4. **Home Assistant neu starten**.
 

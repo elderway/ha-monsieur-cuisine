@@ -65,7 +65,7 @@ _LOGGER = logging.getLogger(__name__)
 # Link zum Browser-Helfer – als Platzhalter in die Texte gereicht. hassfest
 # verbietet URLs direkt in den Übersetzungen (strings.json/translations), darum
 # steht der Link hier im Code und nicht im Text.
-HELPER_LINK = "https://github.com/MrVain74/ha-monsieur-cuisine/tree/main/browser-helper"
+HELPER_LINK = "https://github.com/elderway/ha-monsieur-cuisine/tree/main/browser-helper"
 
 
 def _b64url(obj: dict) -> str:
@@ -85,7 +85,7 @@ class McConfigFlow(ConfigFlow, domain=DOMAIN):
         return SmartOptionsFlow(config_entry)
 
     def __init__(self) -> None:
-        self._region = "CY"
+        self._region = LEGACY_REGION
         self._pkce: PkcePair | None = None
         self._code: str | None = None
         # Ergebnis der Code-Einlösung; der Task sorgt dafür, dass sie genau

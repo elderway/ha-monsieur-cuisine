@@ -5,16 +5,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MrVain74/ha-monsieur-cuisine/actions/workflows/tests.yml"><img src="https://github.com/MrVain74/ha-monsieur-cuisine/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/MrVain74/ha-monsieur-cuisine/actions/workflows/hassfest.yml"><img src="https://github.com/MrVain74/ha-monsieur-cuisine/actions/workflows/hassfest.yml/badge.svg" alt="hassfest"></a>
+  <a href="https://github.com/elderway/ha-monsieur-cuisine/actions/workflows/tests.yml"><img src="https://github.com/elderway/ha-monsieur-cuisine/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/elderway/ha-monsieur-cuisine/actions/workflows/hassfest.yml"><img src="https://github.com/elderway/ha-monsieur-cuisine/actions/workflows/hassfest.yml/badge.svg" alt="hassfest"></a>
   <img src="https://img.shields.io/badge/HACS-custom-41BDF5.svg" alt="HACS custom">
-  <img src="https://img.shields.io/github/v/release/MrVain74/ha-monsieur-cuisine?sort=semver&display_name=tag" alt="Release">
-  <img src="https://img.shields.io/github/license/MrVain74/ha-monsieur-cuisine" alt="License">
+  <img src="https://img.shields.io/github/v/release/elderway/ha-monsieur-cuisine?sort=semver&display_name=tag" alt="Release">
+  <img src="https://img.shields.io/github/license/elderway/ha-monsieur-cuisine" alt="License">
 </p>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=MrVain74&repository=ha-monsieur-cuisine&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=elderway&repository=ha-monsieur-cuisine&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS"></a>
 </p>
+
+> **Fork.** Based on [MrVain74/ha-monsieur-cuisine](https://github.com/MrVain74/ha-monsieur-cuisine) v0.4.13 with the open pull requests #8, #9, #10, #13 and #17 and a few fixes, see the [changelog](CHANGELOG.md).
 
 > ⚠️ **Unofficial.** Not affiliated with Lidl, SilverCrest or Tecpal. Uses the undocumented
 > cloud interface of the Monsieur Cuisine app. May break at any time if the vendor changes things.

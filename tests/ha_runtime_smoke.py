@@ -389,7 +389,8 @@ class CyprusAccount(IsolatedAsyncioTestCase):
         self.assertEqual(McLiveMode(live, "fixture").native_value, "dämpfen")
         file = Path(__file__).resolve().parents[1] / "custom_components/monsieur_cuisine/translations/en.json"
         labels = json.loads(file.read_text())["entity"]["sensor"]["device_mode"]["state"]
-        self.assertEqual(set(english.options), set(labels))
+        # A German account reports the German values, so their labels are present as well.
+        self.assertLessEqual(set(english.options), set(labels))
         self.assertEqual(labels[english.native_value], "Steam")
 
     async def test_shopping_calendar_locale_and_local_days(self):
