@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, LIVE_MODEL
@@ -39,6 +40,23 @@ class McDeviceEntity(CoordinatorEntity[McCoordinator]):
     @property
     def device(self) -> dict:
         return self.coordinator.data["devices"].get(self._device_id, {})
+
+
+class McMealieEntity(Entity):
+    """Base of the entities of the Mealie sync."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, sync, device_id: str | None, key: str) -> None:
+        self._sync = sync
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{sync.entry.entry_id}_{key}"
+        if device_id:
+            self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, device_id)})
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._sync.async_add_listener(self.async_write_ha_state))
 
 
 class McLiveEntity(CoordinatorEntity[McLiveCoordinator]):

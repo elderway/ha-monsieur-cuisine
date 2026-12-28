@@ -62,8 +62,8 @@ Behalte deinen bestehenden Integrationseintrag und wähle **Neu konfigurieren**,
   - Diagnose **Cloud-Verbindung** (verbunden/getrennt).
   - Sensor **Eigene Rezepte** (Anzahl).
 - **Einkaufsliste** als To-do-Liste und **Wochenplaner** als Kalender aus deinem
-  Konto. Einträge lassen sich abhaken, freie Einträge löschen; der Wochenplaner
-  ist nur lesend.
+  Konto. Einträge lassen sich abhaken, freie Einträge löschen; in den Wochenplaner
+  schreibt nur der Mealie-Abgleich.
 - **Aktion „Rezept an Monsieur Cuisine senden"** (`monsieur_cuisine.send_recipe`):
   wandelt eine Rezept-Webseite (schema.org, z. B. Chefkoch/Mealie) in ein Gerät-Rezept
   mit Maschinenschritten um.

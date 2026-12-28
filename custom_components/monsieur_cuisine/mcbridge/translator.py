@@ -22,6 +22,7 @@ from .models import (
     MachineSetting,
     Step,
 )
+from .programmes import find_programme
 
 # --- Einstellungs-Ketten ---------------------------------------------------
 
@@ -82,7 +83,8 @@ def _scale_grams(sentence: str) -> int | None:
         grams = _quantity(match["amount"]) * (1000 if match["unit"].lower() == "kg" else 1)
     except (ValueError, ZeroDivisionError):
         return None
-    return int(grams) if grams.denominator == 1 and grams > 0 else None
+    # The Scale step of the manufacturer editor takes 5 g to 5 kg.
+    return int(grams) if grams.denominator == 1 and 5 <= grams <= 5000 else None
 
 
 def parse_setting(chain: str, warnings: list[str] | None = None, *, language: str = "de-DE") -> MachineSetting | None:
@@ -251,6 +253,20 @@ def translate_step(text: str, warnings: list[str], *, language: str = "de-DE") -
         pending.clear()
 
     for sentence in _sentences(text):
+        if programme := find_programme(sentence):
+            chain, setting, reason = programme
+            if setting is None:
+                warnings.append(f"{chain}: the programme does not accept this ({reason}). The step stays text."
+                                if language.startswith("en") else
+                                f"„{chain}“: passt nicht zum Programm ({reason}). Der Schritt bleibt Text.")
+                pending.append(sentence)
+                continue
+            flush()
+            desc = _clean(_clean(sentence.replace(chain, "", 1)).lstrip(".:– "))
+            steps.append(Step(title=machine_title(desc, language) if desc else setting.describe(language)[:MAX_TITLE],
+                              description=desc[:MAX_DESCRIPTION], setting=setting))
+            steps.extend(Step(title=make_title(c), description=c) for c in _chunks(desc[MAX_DESCRIPTION:]))
+            continue
         roast = _roast_setting(sentence, warnings, language)
         if roast:
             flush()

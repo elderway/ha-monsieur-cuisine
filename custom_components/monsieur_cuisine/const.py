@@ -20,6 +20,7 @@ UPDATE_INTERVAL = timedelta(minutes=15)
 
 # Refresh the account while the grocery list is in use.
 DATA_ACCOUNT = "account"
+DATA_MEALIE = "mealie_sync"
 ACCOUNT_UPDATE_INTERVAL = timedelta(minutes=2)
 # Wochenplaner-Vorschaufenster (Tage ab heute) für den Zustand des Kalenders.
 # Die API erlaubt höchstens ~1 Monat Spanne, deshalb unter 31 bleiben.
@@ -45,6 +46,7 @@ LIVE_WATCHDOG = timedelta(minutes=15)
 SERVICE_SEND_RECIPE = "send_recipe"
 SERVICE_OPEN_RECIPE = "open_recipe_on_smart"
 SERVICE_COPY_SHOPPING = "copy_shopping_list"
+SERVICE_SYNC_MEALIE = "sync_mealie"
 CONF_SMART_PAIRINGS = "smart_pairings"
 PAIR_PANEL = "mc-smart-pairing"
 PAIR_QR_FIELD = "smart_pairing_qr"

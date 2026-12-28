@@ -85,10 +85,20 @@ Beide werden in ruhigem Abstand (alle 30 Minuten) aus dem Konto gelesen:
 - **Einkaufsliste → To-do-Liste.** Zwei Quellen in einer Liste: die Zutaten der
   geplanten Rezepte und frei angelegte Einträge. Mengen werden als **Text**
   übernommen (sie können Bruchzeichen wie ½/¼ enthalten). Einträge lassen sich in Home Assistant abhaken, freie
-  Einträge löschen; der Wochenplaner bleibt nur lesend.
+  Einträge löschen; in den Wochenplaner schreibt nur der Mealie-Abgleich.
 - **Wochenplaner → Kalender.** Geplante Rezepte erscheinen als
   **Ganztagstermine** (der Planer kennt nur Tage, keine Uhrzeiten), mit dem
   Rezeptnamen als Titel und Link/Dauer in der Beschreibung.
+
+## Abgleich mit Mealie
+
+Der Schalter *Mealie-Abgleich* hält Rezepte und Wochenplan in Mealie und im Konto gleich, in beide Richtungen. Er nutzt die Anmeldung der Mealie-Integration von Home Assistant.
+
+- **Letzter gemeinsamer Stand.** Der Abgleich merkt sich, was nach dem letzten Lauf auf beiden Seiten stand, und erkennt daran, welche Seite sich geändert hat. Haben sich beide geändert, gewinnt Mealie und eine Benachrichtigung nennt Rezept oder Tag.
+- **Rezepte.** Ein Mealie-Rezept wird zum privaten Rezept mit Titelbild, ein neues eigenes Rezept aus der App zum Mealie-Rezept. Entwürfe bleiben unberührt.
+- **Plan.** Die nächsten 30 Tage. Der Planer im Konto kennt nur Tage, ein in der App verschobenes Gericht behält in Mealie Mahlzeit und Hinweis.
+- **Löschen.** Ein in Mealie gelöschtes Rezept verschwindet auch im Konto, wenn der Abgleich es dort angelegt oder über den Titel verknüpft hat, höchstens zwei je Lauf. Rezepte aus der App bleiben stehen.
+- **Fehler.** Nach einer Ablehnung wartet der Abgleich 10 Minuten, dann 1, 6 und 24 Stunden. Offene Probleme stehen am Sensor.
 
 ## Anmeldung
 
@@ -134,4 +144,4 @@ Rezept am Gerät an. [Schaltflächen in Home Assistant](https://www.home-assista
 - Ist-Temperatur, Deckel, Gewicht und Fehlercode beim MC3.0: **über die Cloud
   nicht verfügbar** (am echten Gerät geprüft, siehe oben) – nur lokal am Gerät.
 - Abhaken der Einkaufsliste und Löschen freier Einträge: aktiv über die Wege
-  der Begleit-App. Anlegen von Planer-Einträgen: noch nicht aktiv.
+  der Begleit-App. Planer-Einträge schreibt der Mealie-Abgleich.

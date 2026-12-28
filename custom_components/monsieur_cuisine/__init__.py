@@ -37,6 +37,7 @@ from .const import (
     CONF_USER_ID,
     DATA_ACCOUNT,
     DATA_LIVE,
+    DATA_MEALIE,
     DOMAIN,
     EVENT_RECIPE_SENT,
     LIVE_MODEL,
@@ -44,17 +45,21 @@ from .const import (
     SERVICE_OPEN_RECIPE,
     SERVICE_SEND_RECIPE,
     SERVICE_COPY_SHOPPING,
+    SERVICE_SYNC_MEALIE,
 )
 from .migration import CURRENT_VERSION, migrate_data
 from .coordinator import McAccountCoordinator, McCoordinator, McLiveCoordinator
 from .http import ensure_views
+from .mealie_sync import MealieSync, mealie_configured
 from .mcbridge import STATUS_DRAFT, STATUS_PRIVATE, build_payload, from_schema_org
-from .mcbridge.cover import jpeg_bytes, saved_as_reviewed
+from .mcbridge.cover import jpeg_bytes
+from .mcbridge.private import SaveUnverified, save_private
 from .mcbridge.sources import find_schema_recipe
 from .mcbridge.client import JwtAuth, McApiError, McClient
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR, Platform.TODO]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CALENDAR, Platform.SENSOR, Platform.SWITCH,
+             Platform.TODO]
 
 # Keine YAML-Konfiguration – Einrichtung nur über die Oberfläche (Config-Entries).
 # Macht hassfest zufrieden (async_setup ohne eigenes Schema).
@@ -93,6 +98,11 @@ COPY_SCHEMA = vol.Schema({
     vol.Required("target"): cv.entity_id,
     vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
     vol.Optional("include_staples", default=False): cv.boolean,
+    vol.Optional(ATTR_DRY_RUN, default=False): cv.boolean,
+})
+
+SYNC_SCHEMA = vol.Schema({
+    vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
     vol.Optional(ATTR_DRY_RUN, default=False): cv.boolean,
 })
 
@@ -226,6 +236,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "client": client, "coordinator": coordinator,
         DATA_ACCOUNT: account, DATA_LIVE: live,
     }
+    sync = None
+    if mealie_configured(hass):
+        sync = hass.data[DOMAIN][entry.entry_id][DATA_MEALIE] = MealieSync(hass, entry, client, coordinator, account)
+        await sync.async_load()
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except Exception:
@@ -236,6 +250,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except Exception:  # keep the original setup error
             _LOGGER.exception("Stopping the live connection after a failed setup failed")
         raise
+    if sync:
+        sync.async_start()
     _register_services(hass)
     return True
 
@@ -244,6 +260,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
         daten = hass.data[DOMAIN].pop(entry.entry_id, None) or {}
+        if sync := daten.get(DATA_MEALIE):
+            sync.async_stop()
         if live := daten.get(DATA_LIVE):
             await live.async_stop()
     return ok
@@ -344,6 +362,26 @@ async def _open_recipe(hass: HomeAssistant, call: ServiceCall) -> ServiceRespons
     return response
 
 
+async def _sync_mealie(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
+    entry, account = _loaded_account(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+    if call.context.user_id:
+        from .recipe_panel import account_allowed
+        user = await hass.auth.async_get_user(call.context.user_id)
+        if not account_allowed(hass, user, entry.entry_id, POLICY_CONTROL):
+            raise Unauthorized(context=call.context)
+    sync = account.get(DATA_MEALIE)
+    if sync is None:
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="mealie_missing")
+    dry_run = call.data[ATTR_DRY_RUN]
+    report = await sync.async_run(manual=not dry_run, dry_run=dry_run)
+    if report is None:
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="mealie_sync_failed")
+    return {"dry_run": dry_run, "actions": report.actions, "recipes": report.recipes, "planned_dishes": report.planned,
+            "changes": [sync.text(item) for item in report.notices],
+            "problems": [sync.text(item) for item in report.problems],
+            "hints": [sync.text(item) for item in report.hints]}
+
+
 def _service_reason(err: McApiError) -> str:
     reason = f"HTTP {err.status}"
     if type(err.code) is int:
@@ -364,6 +402,13 @@ def _register_services(hass: HomeAssistant) -> None:
             return await _copy_shopping(hass, call)
 
         hass.services.async_register(DOMAIN, SERVICE_COPY_SHOPPING, copy_shopping, schema=COPY_SCHEMA,
+                                     supports_response=SupportsResponse.OPTIONAL)
+
+    if not hass.services.has_service(DOMAIN, SERVICE_SYNC_MEALIE):
+        async def sync_mealie(call: ServiceCall) -> ServiceResponse:
+            return await _sync_mealie(hass, call)
+
+        hass.services.async_register(DOMAIN, SERVICE_SYNC_MEALIE, sync_mealie, schema=SYNC_SCHEMA,
                                      supports_response=SupportsResponse.OPTIONAL)
 
     if hass.services.has_service(DOMAIN, SERVICE_SEND_RECIPE):
@@ -419,25 +464,12 @@ def _register_services(hass: HomeAssistant) -> None:
                 if recipe.preparation_min < 1 or recipe.ready_in_min < 1:
                     # The manufacturer refuses a private recipe without both times. Stop before uploading images.
                     raise HomeAssistantError(translation_domain=DOMAIN, translation_key="recipe_times_required")
-                payload = build_payload(recipe, status=STATUS_PRIVATE)
                 images = {key: jpeg_bytes(cover[key]) for key in ("details", "thumbnail")}
-                for role, field in (("details", "detailsImage"), ("thumbnail", "thumbnail")):
-                    media_id = await client.upload_cover(images[role], role)
-                    payload[field] = {"landscapeMediaId": media_id, "portraitMediaId": None,
-                                      "portraitIsAiGenerated": cover["ai_generated"],
-                                      "landscapeIsAiGenerated": cover["ai_generated"]}
-                result = await client.create_recipe(payload)
-                stored = await client.get_own_recipe(result["id"])
-                if stored.get("status") != STATUS_PRIVATE:
-                    # The service keeps a new recipe as a draft. Its own editor then saves
-                    # the same recipe once more as private (observed on 30 November 2026).
-                    final = build_payload(recipe, status=STATUS_PRIVATE, existing=stored)
-                    final.update({field: payload[field] for field in ("detailsImage", "thumbnail")})
-                    await client.update_recipe(result["id"], final)
-                    stored = await client.get_own_recipe(result["id"])
-                if not saved_as_reviewed(stored, payload):
-                    raise HomeAssistantError("Private recipe verification incomplete. Check My Recipes.")
-                result = stored
+                try:
+                    result = await save_private(client, recipe, images={**images, "ai_generated": cover["ai_generated"]})
+                except SaveUnverified as err:
+                    raise HomeAssistantError(
+                        "Private recipe verification incomplete. Check My Recipes.") from err
             elif rid := call.data.get(ATTR_RECIPE_ID):
                 existing = await client.get_own_recipe(rid)
                 result = await client.update_recipe(rid, build_payload(recipe, existing=existing))

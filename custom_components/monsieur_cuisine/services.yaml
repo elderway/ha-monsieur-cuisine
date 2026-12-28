@@ -50,6 +50,17 @@ send_recipe:
       default: false
       selector:
         boolean:
+
+sync_mealie:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: monsieur_cuisine
+    dry_run:
+      default: false
+      selector:
+        boolean:
 copy_shopping_list:
   fields:
     target:

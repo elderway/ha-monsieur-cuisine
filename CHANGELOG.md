@@ -6,6 +6,20 @@ affiliated with Lidl, SilverCrest or Tecpal.
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-28
+
+### Added
+- **Sync with Mealie.** Recipes and the weekly plan of the Mealie server connected to Home Assistant and of the Monsieur Cuisine account are kept in step, in both directions. Mealie is read every minute, the account every five minutes and right after a change in its planner. Off by default: switch *Mealie sync*.
+  - When the same thing changed on both sides, Mealie wins and a notification says so.
+  - Recipes with the same title are linked, not duplicated. Missing covers are drawn from the ingredients.
+  - A recipe deleted in Mealie is removed from the account if the sync created it there or linked it by its title. Recipes that came from the app stay. At most two per run, more wait for a confirmation with the button *Sync with Mealie now* or `monsieur_cuisine.sync_mealie`.
+  - `monsieur_cuisine.sync_mealie` with `dry_run: true` lists what would happen.
+- **Programmes of the Smart** in recipe texts, German and English: steaming, roast, three kinds of dough, rice, eggs, Food Processor, puree, smoothie, turbo, fermentation, sous-vide and slow cooking, for example `Programm Dampfgaren / 18 Min.` or `Programme Food Processor / 30 sec`. Values outside the limits of the manufacturer editor stay text and are reported.
+
+### Changed
+- A weighed amount below 5 g or above 5 kg stays text, as the Scale step does not accept it.
+- The licence notice names the changes of this fork and the bundled jsQR library.
+
 ## [0.5.0] – 2026-12-27
 Fork release: v0.4.13 plus the upstream pull requests #8, #9 and #10 (Cryptoom), #13 and #17 (Guciolek).
 #6 and #16 are covered by #8 and #10. #7 (MC Compact), #14 (language search) and #15 (overlaps with #9) are not included.

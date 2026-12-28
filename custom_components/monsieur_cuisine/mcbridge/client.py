@@ -15,6 +15,7 @@ import asyncio
 import logging
 import time
 import uuid
+from datetime import date
 from typing import Any, Awaitable, Callable
 
 import aiohttp
@@ -323,6 +324,10 @@ class McClient:
     async def update_recipe(self, recipe_id: int, payload: dict[str, Any]) -> dict[str, Any]:
         return (await self._request("PUT", f"api/v3/auth/user/recipes/{recipe_id}", json=payload))["recipe"]
 
+    async def trash_recipe(self, recipe_id: int) -> None:
+        """Delete an own recipe the way the manufacturer website does (status "trash")."""
+        await self._request("PATCH", f"api/v3/auth/user/recipes/{int(recipe_id)}", json={"status": "trash"})
+
     # --- Konto --------------------------------------------------------------
     # Writing the shopping list uses the companion app's plain routes (Android app 1.4.3,
     # ShoppingListApi: postTickItem, postTickCustomItem, deleteCustomItem,
@@ -356,3 +361,15 @@ class McClient:
         if not isinstance(data, dict) or not isinstance(data.get("weeklyPlanner"), list):
             raise McApiError(200, message="Unexpected weekly planner response")
         return data
+
+    # Writing the planner uses the calls of the manufacturer website (read from its public
+    # script on 28 December 2026): POST adds one recipe to one day, PATCH takes a list of
+    # entries, and "status": false removes an entry.
+    async def add_planner_entry(self, recipe_id: int, day: date) -> None:
+        await self._request("POST", "api/v1/users/weeklyPlanner",
+                            json={"recipeId": int(recipe_id), "plannedTime": f"{day.isoformat()} 00:00:00"})
+
+    async def remove_planner_entries(self, entry_ids: list[int]) -> None:
+        if entry_ids:
+            await self._request("PATCH", "api/v1/users/weeklyPlanner",
+                                json=[{"id": entry, "status": False} for entry in entry_ids])

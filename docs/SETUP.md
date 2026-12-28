@@ -64,7 +64,7 @@ For an English import, run **monsieur_cuisine.send_recipe** with **dry_run: true
   - Sensor **Own recipes** (count).
 - **Shopping list** as a to-do list and **Weekly planner** as a calendar from your
   account. Lines can be ticked off and free items deleted; the planner is
-  read-only.
+  written only by the Mealie sync.
 - **Action "Send recipe to Monsieur Cuisine"** (`monsieur_cuisine.send_recipe`):
   converts a recipe web page (schema.org, e.g. Chefkoch/Mealie) into a device
   recipe with machine steps.

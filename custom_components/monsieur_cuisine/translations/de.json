@@ -179,6 +179,15 @@
             "name": "Letzte Gerätemeldung"
           }
         }
+      },
+      "mealie_sync_status": {
+        "name": "Mealie-Abgleich Status",
+        "state": {
+          "off": "Aus",
+          "running": "Läuft",
+          "ok": "Synchron",
+          "problem": "Problem"
+        }
       }
     },
     "todo": {
@@ -189,6 +198,16 @@
     "calendar": {
       "weekly_planner": {
         "name": "Wochenplaner"
+      }
+    },
+    "switch": {
+      "mealie_sync": {
+        "name": "Mealie-Abgleich"
+      }
+    },
+    "button": {
+      "mealie_sync_now": {
+        "name": "Jetzt mit Mealie abgleichen"
       }
     }
   },
@@ -263,6 +282,20 @@
         "dry_run": {
           "name": "Nur Vorschau",
           "description": "Melden, was hinzukäme oder aktualisiert würde, ohne die Liste zu ändern."
+        }
+      }
+    },
+    "sync_mealie": {
+      "name": "Mit Mealie abgleichen",
+      "description": "Vergleicht Rezepte und Wochenplan von Mealie und dem Monsieur-Cuisine-Konto sofort und übernimmt Änderungen in beide Richtungen. Bestätigt auch zurückgehaltene Löschungen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Monsieur-Cuisine-Konto",
+          "description": "Bei mehreren geladenen Konten erforderlich."
+        },
+        "dry_run": {
+          "name": "Nur Vorschau",
+          "description": "Nichts ändern, nur auflisten, was der Abgleich tun würde."
         }
       }
     }
@@ -373,6 +406,12 @@
     },
     "recipe_save_failed": {
       "message": "Das Speichern wurde nicht abgeschlossen. Bitte Titelbild und Meine Rezepte prüfen, bevor erneut gespeichert wird."
+    },
+    "mealie_missing": {
+      "message": "Bitte zuerst die Mealie-Integration einrichten und dann Monsieur Cuisine neu laden."
+    },
+    "mealie_sync_failed": {
+      "message": "Der Abgleich wurde unterbrochen, weil Mealie oder das Monsieur-Cuisine-Konto nicht wie erwartet geantwortet hat. Einzelheiten stehen im Protokoll."
     }
   }
 }

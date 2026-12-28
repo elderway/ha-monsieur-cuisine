@@ -179,6 +179,15 @@
             "name": "Last device report"
           }
         }
+      },
+      "mealie_sync_status": {
+        "name": "Mealie sync status",
+        "state": {
+          "off": "Off",
+          "running": "Running",
+          "ok": "In sync",
+          "problem": "Problem"
+        }
       }
     },
     "todo": {
@@ -189,6 +198,16 @@
     "calendar": {
       "weekly_planner": {
         "name": "Weekly planner"
+      }
+    },
+    "switch": {
+      "mealie_sync": {
+        "name": "Mealie sync"
+      }
+    },
+    "button": {
+      "mealie_sync_now": {
+        "name": "Sync with Mealie now"
       }
     }
   },
@@ -263,6 +282,20 @@
         "dry_run": {
           "name": "Preview only",
           "description": "Report what would be added or updated without changing the list."
+        }
+      }
+    },
+    "sync_mealie": {
+      "name": "Sync with Mealie",
+      "description": "Compares recipes and meal plan of Mealie and the Monsieur Cuisine account now and applies the changes in both directions. Also confirms held deletions.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Monsieur Cuisine account",
+          "description": "Required when several accounts are loaded."
+        },
+        "dry_run": {
+          "name": "Preview only",
+          "description": "Change nothing, only list what the sync would do."
         }
       }
     }
@@ -373,6 +406,12 @@
     },
     "recipe_save_failed": {
       "message": "Saving did not complete. Check the cover photo and My Recipes before saving again."
+    },
+    "mealie_missing": {
+      "message": "Set up the Mealie integration first, then reload Monsieur Cuisine."
+    },
+    "mealie_sync_failed": {
+      "message": "The sync was interrupted because Mealie or the Monsieur Cuisine account did not answer as expected. The log has details."
     }
   }
 }

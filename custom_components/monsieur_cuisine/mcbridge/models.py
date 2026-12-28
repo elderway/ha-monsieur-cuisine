@@ -51,6 +51,8 @@ class MachineSetting:
       "customized" – Manuelles Kochen (time, speed, temperature, clockwise)
       "scale"      – Waage (weight)
       "roasting":    Anbraten / Roast (time, temperature); the Smart sets speed and direction
+      other names: the Smart's programmes, see programmes.py (time, some with temperature)
+      "cooking_eggs": size and texture instead of a time
     """
 
     mode: str = "customized"
@@ -59,11 +61,16 @@ class MachineSetting:
     temperature: int = 0
     clockwise: bool = True
     weight: int = 0
+    size: str = ""
+    texture: str = ""
 
     def describe(self, language: str = "de-DE") -> str:
         english = language.startswith("en")
         if self.mode == "scale":
             return f"Weigh {self.weight} g" if english else f"Waage {self.weight} g"
+        if self.mode not in ("customized", "roasting"):
+            from .programmes import chain_for
+            return (chain_for(self, language) or self.mode).removeprefix("Programme " if english else "Programm ")
         parts = ["Roast" if english else "Anbraten"] if self.mode == "roasting" else []
         if self.time_s:
             m, s = divmod(self.time_s, 60)

@@ -84,10 +84,27 @@ Both are read from the account at a calm interval (every 30 minutes):
 - **Shopping list → to-do list.** Two sources in one list: the ingredients of the
   planned recipes and freely added entries. Quantities are taken over as **text**
   (they may contain fraction glyphs like ½/¼). Lines can be ticked off and free
-  items deleted in Home Assistant; the weekly planner stays read-only.
+  items deleted in Home Assistant; the weekly planner is written only by the Mealie sync.
 - **Weekly planner → calendar.** Planned recipes appear as **all-day events** (the
   planner knows only days, no times), with the recipe name as the title and
   link/duration in the description.
+
+## Sync with Mealie
+
+The switch *Mealie sync* keeps the recipes and the weekly plan of Mealie and of the account in step. It uses the login of Home Assistant's own Mealie integration.
+
+```mermaid
+flowchart LR
+    M[Mealie] <-->|recipes, plan| S[Sync in Home Assistant]
+    S <-->|private recipes, planner| A[Monsieur Cuisine account]
+    A --> D[App and Smart]
+```
+
+- **Last common version.** The sync remembers what both sides held after the last run. A difference to that version shows which side changed. When both did, Mealie wins and a notification names the recipe or the day.
+- **Recipes.** A Mealie recipe becomes a private recipe with cover, a new own recipe from the app becomes a Mealie recipe. The step title is Mealie's step summary. Drafts are left alone. Steps set up in the manufacturer editor stay as they are when Mealie did not change them.
+- **Plan.** The next 30 days. The account's planner knows only days, so a dish moved in the app keeps its meal and note in Mealie. A catalogue dish planned in the app becomes a dinner note with a link.
+- **Deleting.** A recipe deleted in Mealie is removed from the account if the sync created it there or linked it by its title, at most two per run. Recipes that came from the app stay.
+- **Failures.** After a refusal the sync waits 10 minutes, 1, 6 and 24 hours before it tries the recipe again. The sensor lists open problems.
 
 ## Sign-in
 
@@ -126,7 +143,7 @@ Assistant shows the response in **Recipe request**. On the Cyprus Smart the priv
   via the cloud** (checked on the real device, see above) – only locally on the
   device.
 - Checking off the shopping list and deleting free items: active through the
-  companion app's routes. Creating planner entries: not yet active.
+  companion app's routes. Planner entries are written by the Mealie sync.
 
 ### Smart capabilities by region
 

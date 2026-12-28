@@ -16,11 +16,11 @@
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=elderway&repository=ha-monsieur-cuisine&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS"></a>
 </p>
 
-> **Fork.** Based on [MrVain74/ha-monsieur-cuisine](https://github.com/MrVain74/ha-monsieur-cuisine) v0.4.13 with the open pull requests #8, #9, #10, #13 and #17 and a few fixes, see the [changelog](CHANGELOG.md).
+> **Fork.** Based on [MrVain74/ha-monsieur-cuisine](https://github.com/MrVain74/ha-monsieur-cuisine) v0.4.13 with the open pull requests #8, #9, #10, #13 and #17, a sync with Mealie and a few fixes, see the [changelog](CHANGELOG.md).
 
 > ⚠️ **Unofficial.** Not affiliated with Lidl, SilverCrest or Tecpal. Uses the undocumented
 > cloud interface of the Monsieur Cuisine app. May break at any time if the vendor changes things.
-> For your own account only, gentle polling (max. 1 request/second, every 15 minutes).
+> For your own account only, gentle polling (max. 1 request/second, every 15 minutes, with the Mealie sync every 5 minutes).
 
 **Cyprus (English) and Germany (German).** Choose your account region during setup. The Lidl sign-in page and the Home Assistant confirmation use the selected account language. Cyprus uses `en-CY` for sign-in and `en-US` for the Monsieur Cuisine recipe catalogue and new drafts. Germany uses `de-DE`. Existing entries retain their German settings until you select **Reconfigure** and sign in to the same account.
 
@@ -51,12 +51,14 @@ To import a web recipe, paste its link, review the preview and choose **Save as 
 | **Open a catalogue recipe on the Smart** (`monsieur_cuisine.open_recipe_on_smart`) | ✅ Tested on a paired MC Smart. Confirm **Open** on the appliance to display the recipe overview. Start cooking from that overview. |
 | **Open a private recipe from My Recipes** | ✅ Tested on a paired MC Smart. After **Open** on the appliance, the Smart shows the private recipe with its cover and Home Assistant receives the acceptance. |
 | **Step translator**: “30 sec/speed 5”, “10 min/100 °C/reverse/speed 1”, “weigh 250 g” → device values | ✅ |
+| **Sync with Mealie**: recipes and weekly plan in both directions | ✅ Needs Home Assistant's Mealie integration. Off until you turn on the switch *Mealie sync*. [Details](docs/HOW-IT-WORKS.md#sync-with-mealie) |
+| **Programmes in recipe texts**: `Programm Dampfgaren / 18 Min.`, `Programme Food Processor / 30 sec` and others | ✅ Limits as in the manufacturer editor |
 | Sensor *Own recipes* | ✅ |
 | Diagnostic *Cloud connection* | ✅ Latest status from the cloud device list, normally refreshed every 15 minutes. Cooking updates arrive separately. |
 | Sign-in (Lidl login directly in Home Assistant) | ✅ setup dialog |
 | **Live cooking status** (cooking state, mode, target temperature, speed, remaining time, recipe & step, preheating, scale) | ✅ via the cloud (gRPC push), decoded – for the MC Smart |
 | **Recipe navigation** | Search your recipes, shopping list and weekly planner by title. Select a result to see its source and available serving or time information. The shopping list and weekly planner have their own addresses under `/mc-recipes`. Their **Back** button opens the recipe search with your query and selection in place. |
-| **Shopping list** as a to-do list, **weekly planner** as a calendar | ✅ Tick off lines and delete free items; copy the open lines into another to-do list (`monsieur_cuisine.copy_shopping_list`). The planner is read-only. |
+| **Shopping list** as a to-do list, **weekly planner** as a calendar | ✅ Tick off lines and delete free items; copy the open lines into another to-do list (`monsieur_cuisine.copy_shopping_list`). The planner is written only by the Mealie sync. |
 | **Finish a personal recipe with a picture** | New private recipes accept an original photo and landscape crop in the panel. The manufacturer editor remains available for existing drafts. |
 
 ## Entities
@@ -67,7 +69,8 @@ Set up on the device *Monsieur Cuisine*:
 - **Binary sensors**: preheating, scale active, cloud connection (diagnostic).
 - **Sensor** *Recipe request* tracks the last request from Home Assistant for this Smart, including the recipe title and the appliance's acceptance or refusal.
 - **Sensor** *Own recipes*: number of your own recipes.
-- **To-do list** *Shopping list* and **calendar** *Weekly planner* from your account. Lines can be ticked off and free items deleted; the planner is read-only.
+- **To-do list** *Shopping list* and **calendar** *Weekly planner* from your account. Lines can be ticked off and free items deleted; the planner is written only by the Mealie sync.
+- **Switch** *Mealie sync*, **button** *Sync with Mealie now* and **sensor** *Mealie sync status* with the open problems and the last changes.
 
 > The MC Smart sends a **command echo** over the cloud (setpoints, not measurements), so there is **no actual temperature, lid or error-code** value — confirmed by live testing. Those are only available locally at the device.
 
@@ -176,4 +179,4 @@ The `mcbridge` library has no dependency on Home Assistant.
 
 Built by **MrVain74** ([@MrVain74](https://github.com/MrVain74)). Unofficial, not affiliated with Lidl, SilverCrest or Tecpal. Thanks to everyone helping to test.
 
-License: MIT
+License: [MIT](LICENSE), like the original. Includes [jsQR](https://github.com/cozmo/jsQR) under the [Apache License 2.0](custom_components/monsieur_cuisine/www/jsQR-LICENSE.txt).

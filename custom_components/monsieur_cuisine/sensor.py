@@ -14,8 +14,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_REGION, DATA_LIVE, DOMAIN, LIVE_MODEL
-from .entity import McLiveEntity
+from .const import CONF_REGION, DATA_LIVE, DATA_MEALIE, DOMAIN, LIVE_MODEL
+from .entity import McLiveEntity, McMealieEntity, main_device_id
 from .mcbridge.steps import schritt_info
 
 
@@ -41,7 +41,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEnt
             McLiveStep(live, dev_id),
             McRecipeRequest(live, dev_id),
         ]
+    if sync := daten.get(DATA_MEALIE):
+        entities.append(McMealieStatus(sync, main_device_id(coordinator)))
     add(entities)
+
+
+class McMealieStatus(McMealieEntity, SensorEntity):
+    """State of the sync with Mealie, its open problems and the last changes."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["off", "running", "ok", "problem"]
+    _attr_icon = "mdi:cloud-sync-outline"
+    _unrecorded_attributes = frozenset({"last_success", "problems", "hints", "changes", "recipe_ids"})
+
+    def __init__(self, sync, device_id: str | None) -> None:
+        super().__init__(sync, device_id, "mealie_sync_status")
+
+    @property
+    def native_value(self) -> str:
+        return self._sync.status
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        sync = self._sync
+        return {"last_success": sync.last_success, "recipes": len(sync.state["links"]), "planned_dishes": sync.planned,
+                "problems": sync.problems, "hints": sync.hints, "changes": sync.changes,
+                "recipe_ids": {link["slug"]: link["mc"] for link in sync.state["links"].values()}}
 
 
 class McRecipeRequest(McLiveEntity, SensorEntity):

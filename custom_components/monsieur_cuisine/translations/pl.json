@@ -83,6 +83,15 @@
       },
       "own_recipes": {
         "name": "Własne przepisy"
+      },
+      "mealie_sync_status": {
+        "name": "Stan synchronizacji z Mealie",
+        "state": {
+          "off": "Wyłączona",
+          "running": "W toku",
+          "ok": "Zsynchronizowano",
+          "problem": "Problem"
+        }
       }
     },
     "todo": {
@@ -93,6 +102,16 @@
     "calendar": {
       "weekly_planner": {
         "name": "Plan tygodnia"
+      }
+    },
+    "switch": {
+      "mealie_sync": {
+        "name": "Synchronizacja z Mealie"
+      }
+    },
+    "button": {
+      "mealie_sync_now": {
+        "name": "Synchronizuj teraz z Mealie"
       }
     }
   },
@@ -118,6 +137,28 @@
           "description": "Niczego nie zapisuje, zwraca tylko rozpoznane kroki."
         }
       }
+    },
+    "sync_mealie": {
+      "name": "Synchronizuj z Mealie",
+      "description": "Porównuje przepisy i plan posiłków w Mealie i na koncie Monsieur Cuisine i przenosi zmiany w obu kierunkach. Potwierdza też wstrzymane usunięcia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto Monsieur Cuisine",
+          "description": "Wymagane, gdy załadowano kilka kont."
+        },
+        "dry_run": {
+          "name": "Tylko podgląd",
+          "description": "Niczego nie zmienia, pokazuje tylko planowane działania."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "mealie_missing": {
+      "message": "Najpierw skonfiguruj integrację Mealie, a potem przeładuj Monsieur Cuisine."
+    },
+    "mealie_sync_failed": {
+      "message": "Synchronizacja została przerwana, ponieważ Mealie lub konto Monsieur Cuisine nie odpowiedziało zgodnie z oczekiwaniami. Szczegóły są w dzienniku."
     }
   }
 }

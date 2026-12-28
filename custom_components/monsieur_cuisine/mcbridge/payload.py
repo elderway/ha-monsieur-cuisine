@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .programmes import PROGRAMMES
 from .models import (
     DEVICE_MC_SMART,
     MAX_RECIPE_DESCRIPTION,
@@ -28,11 +29,19 @@ def _step_payload(step: Step) -> dict[str, Any]:
     s = step.setting
     if s is None:
         return out
+    if s.mode == "cooking_eggs":
+        # The editor stores size and texture and leaves the time to the Smart.
+        out["mode"] = {"type": s.mode, "modeSetting": {"size": s.size, "texture": s.texture}, "deviceSettings": None}
+        return out
     if s.mode == "scale":
         settings = [{"order": 0, "weight": s.weight}]
     elif s.mode == "roasting":
         # Stored form of a Roast step entered in the manufacturer editor (read on 30 November 2026).
         settings = [{"order": 0, "temperature": s.temperature, "time": s.time_s}]
+    elif s.mode in PROGRAMMES:
+        settings = [{"order": 0, "time": s.time_s}]
+        if PROGRAMMES[s.mode].temperatures:
+            settings[0]["temperature"] = s.temperature
     else:
         settings = [{"order": 0, "temperature": s.temperature, "speed": s.speed,
                      "time": s.time_s, "clockwise": s.clockwise}]
@@ -136,6 +145,9 @@ def recipe_from_api(data: dict[str, Any]) -> Recipe:
             ds = (mode.get("deviceSettings") or [{}])[0]
             if mode.get("type") == "scale":
                 setting = MachineSetting(mode="scale", weight=ds.get("weight") or 0)
+            elif mode.get("type") == "cooking_eggs":
+                choice = mode.get("modeSetting") or {}
+                setting = MachineSetting(mode="cooking_eggs", size=choice.get("size") or "", texture=choice.get("texture") or "")
             else:
                 setting = MachineSetting(mode=mode.get("type") or "customized", time_s=ds.get("time") or 0,
                                          speed=ds.get("speed") or 0, temperature=ds.get("temperature") or 0,
