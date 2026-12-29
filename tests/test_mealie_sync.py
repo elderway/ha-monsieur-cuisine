@@ -239,6 +239,32 @@ def test_times(text, expected):
     assert minutes({"totalTime": text}, "totalTime") == expected
 
 
+@pytest.mark.parametrize("raw, expected", [
+    ({"totalTime": None, "totalTimeSeconds": 2400}, 40), ({"totalTime": "plus 2 h rest", "totalTimeSeconds": 2100}, 35),
+    ({"totalTime": "40 Min.", "totalTimeSeconds": None}, 40), ({"totalTime": "40 Min.", "totalTimeSeconds": 0}, 40),
+    ({"totalTime": None, "totalTimeSeconds": None}, 0)])
+def test_number_comes_before_text(raw, expected):
+    assert minutes(raw, "totalTime") == expected
+
+
+def _account_times(raw, prep, ready):
+    base = content(recipe_from_mealie(raw))
+    return patch_for_mealie(base, {**base, "prep": prep, "ready": ready}, raw)
+
+
+def test_times_from_the_account_fill_only_the_number():
+    raw = mealie_recipe(prepTimeSeconds=600, performTimeSeconds=1200, totalTimeSeconds=1800)
+    assert _account_times(raw, 15, 45) == {
+        "prepTimeSeconds": 900, "prepTime": None, "totalTimeSeconds": 2700, "totalTime": None,
+        "performTimeSeconds": 1800, "performTime": None}
+    assert _account_times(raw, 30, 30) == {
+        "prepTimeSeconds": 1800, "prepTime": None, "performTimeSeconds": None, "performTime": None}
+
+
+def test_times_from_the_account_without_number_field_stay_text():
+    assert _account_times(mealie_recipe(), 15, 45) == {"prepTime": "15 Min.", "totalTime": "45 Min.", "performTime": "30 Min."}
+
+
 @pytest.mark.parametrize("changes, missing", [
     ({"recipeIngredient": []}, "ingredients"), ({"recipeInstructions": []}, "steps"),
     ({"prepTime": None, "performTime": None, "totalTime": None}, "times")])

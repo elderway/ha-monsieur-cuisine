@@ -42,7 +42,13 @@ class RecipeIncomplete(ValueError):
 # --- Mealie -> Monsieur Cuisine -------------------------------------------
 
 def minutes(raw: dict[str, Any], field: str) -> int:
-    """Whole minutes of a Mealie time: "1 Std. 5 Min.", "1 hour", "PT45M" or the parsed seconds."""
+    """Whole minutes of a Mealie time: the seconds, else the text ("1 Std. 5 Min.", "1 hour", "PT45M").
+
+    Mealie 3.29 shows both, the text as a remark behind the number ("35 minutes plus 2 h rest").
+    """
+    seconds = raw.get(f"{field}Seconds")
+    if isinstance(seconds, (int, float)) and seconds > 0:
+        return round(seconds / 60)
     text = str(raw.get(field) or "")
     iso = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?", text.strip(), re.I)
     if iso:
@@ -50,10 +56,7 @@ def minutes(raw: dict[str, Any], field: str) -> int:
     total = 0.0
     for number, unit in re.findall(r"(\d+(?:[.,]\d+)?)\s*(h|std|stunde|hour|hr|min|m\b)", text, re.I):
         total += float(number.replace(",", ".")) * (1 if unit.lower().startswith("m") else 60)
-    if total:
-        return round(total)
-    seconds = raw.get(f"{field}Seconds")
-    return round(seconds / 60) if isinstance(seconds, (int, float)) else 0
+    return round(total)
 
 
 def _unit_name(unit: dict[str, Any] | None, quantity: float) -> str:
@@ -256,6 +259,13 @@ def _duration(value: int, language: str) -> str:
     return " ".join(f"{n} {unit}" for n, unit in ((hours, names[0]), (rest, names[1])) if n) or f"0 {names[1]}"
 
 
+def _time_patch(field: str, value: int, raw: dict[str, Any], language: str) -> dict[str, Any]:
+    """Mealie shows number and text one after the other, so only one of them may hold the time."""
+    if f"{field}Seconds" in raw:
+        return {f"{field}Seconds": value * 60 if value > 0 else None, field: None}
+    return {field: _duration(value, language) if value > 0 or field != "performTime" else None}  # Mealie without the number
+
+
 def _ingredient_line(item: list) -> str:
     _, name, amount, unit = item
     unit = {"El": "EL", "Tl": "TL"}.get(unit, unit)
@@ -318,12 +328,11 @@ def patch_for_mealie(base: dict[str, Any] | None, new: dict[str, Any], raw: dict
     if "servings" in changed:
         patch["recipeServings"] = float(new["servings"] or 0)
     if "prep" in changed:
-        patch["prepTime"] = _duration(new["prep"], language)
+        patch |= _time_patch("prepTime", new["prep"], raw, language)
     if "ready" in changed:
-        patch["totalTime"] = _duration(new["ready"], language)
+        patch |= _time_patch("totalTime", new["ready"], raw, language)
     if "prep" in changed or "ready" in changed:
-        cooking = new["ready"] - new["prep"]
-        patch["performTime"] = _duration(cooking, language) if cooking > 0 else None
+        patch |= _time_patch("performTime", new["ready"] - new["prep"], raw, language)
     if "ingredients" in changed:
         patch["recipeIngredient"] = _merge_ingredients(
             (base or {}).get("ingredients") or [], new["ingredients"], raw.get("recipeIngredient") or [])

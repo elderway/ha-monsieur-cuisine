@@ -6,6 +6,11 @@ affiliated with Lidl, SilverCrest or Tecpal.
 
 ## [Unreleased]
 
+## [0.6.1] – 2026-12-29
+
+### Fixed
+- **Times in Mealie were shown twice** ("35 minutes 40 min") after a change in the app: the sync wrote the text field and left the number beside it. It now fills only the number and reads it first.
+
 ## [0.6.0] – 2026-12-28
 
 ### Added
